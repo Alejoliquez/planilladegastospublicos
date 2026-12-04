@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control Financiero — Plantilla Compartible</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>◈</text></svg>">
+  <meta name="theme-color" content="#0c0e14">
+  <style>
+    :root {
+      --bg: #0c0e14;
+      --surface: #131722;
+      --surface-2: #191f2e;
+      --border: #242b3d;
+      --border-strong: #323c54;
+      --text: #eef2f7;
+      --muted: #8b95ad;
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.12);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.12);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.12);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.13);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.13);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.08), transparent 55%);
+      color: var(--text);
+      padding: 20px;
+      max-width: 1240px;
+      margin: 0 auto;
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+    header h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    header h1 span.dot { color: var(--cyan); }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 6px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background 0.15s, border-color 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
+    .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+    .btn-primary { background: var(--cyan); color: #081018; border-color: var(--cyan); font-weight: 700; }
+    .btn-primary:hover { background: #7dd3fc; }
+    .btn-green { background: var(--green-soft); border-color: rgba(52, 211, 153, 0.32); color: var(--green); }
+    .btn-green:hover { background: rgba(52, 211, 153, 0.2); }
+    .btn-amber { background: var(--amber-soft); border-color: rgba(251, 191, 36, 0.32); color: var(--amber); }
+    .btn-red { background: var(--red-soft); border-color: rgba(248, 113, 113, 0.28); color: var(--red); }
+
+    .tabs-nav { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+    .tab-btn:hover { color: var(--text); background: var(--surface); }
+    .tab-btn.active { background: var(--cyan-soft); color: var(--cyan); border-color: rgba(56, 189, 248, 0.35); }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .top-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; margin-bottom: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .bar-group { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 0.84rem; }
+    input, select, textarea { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 7px; font-size: 0.85rem; min-width: 0; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
+    input[type="number"] { font-weight: 600; }
+
+    .alerts-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .alert-pill { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; font-size: 0.8rem; display: flex; flex-direction: column; gap: 6px; }
+    .alert-pill-top { display: flex; justify-content: space-between; font-weight: 600; gap: 8px; }
+    .progress-track { width: 100%; height: 5px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; border-top: 2px solid var(--border-strong); min-width: 0; }
+    .kpi.k-cyan { border-top-color: var(--cyan); }
+    .kpi.k-purple { border-top-color: var(--purple); }
+    .kpi.k-amber { border-top-color: var(--amber); }
+    .kpi.k-red { border-top-color: var(--red); }
+    .kpi.k-green { border-top-color: var(--green); }
+    .kpi .lbl { font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 4px; }
+    .kpi .val { font-size: 1.05rem; font-weight: 700; word-break: break-word; }
+    .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-bottom: 20px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+    .card-hdr { padding: 12px 15px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 0.92rem; display: flex; justify-content: space-between; align-items: center; }
+    .card-hdr.hdr-needs { background: rgba(56, 189, 248, 0.07); color: var(--cyan); }
+    .card-hdr.hdr-wants { background: rgba(167, 139, 250, 0.07); color: var(--purple); }
+
+    .card-body { padding: 13px 15px; display: flex; flex-direction: column; gap: 12px; flex-grow: 1; }
+    .card-ftr { padding: 11px 15px; border-top: 1px solid var(--border); background: rgba(0,0,0,0.18); display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 700; }
+
+    .sub-box { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 10px; min-width: 0; }
+    .sub-box.one-time-box { border-color: rgba(167, 139, 250, 0.3); }
+    .sub-hdr { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--border); }
+
+    .item-row { display: grid; grid-template-columns: 1fr 84px 28px 28px 28px; gap: 5px; align-items: center; padding: 4px 0; }
+    .item-row.fixed { grid-template-columns: 1fr 84px 28px 28px; }
+    .item-row.paid input[type="text"] { color: var(--green); text-decoration: line-through; opacity: 0.85; }
+    .item-desc { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .item-desc input { width: 100%; min-width: 0; }
+    .item-row input[type="number"] { text-align: right; width: 100%; }
+
+    .icon-btn { height: 28px; width: 28px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; font-size: 0.78rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .icon-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .icon-btn.on-green { background: var(--green-soft); border-color: rgba(52, 211, 153, 0.35); color: var(--green); }
+    .icon-btn.on-blue { background: var(--cyan-soft); border-color: rgba(56, 189, 248, 0.35); color: var(--cyan); }
+    .icon-btn.del:hover { background: var(--red-soft); border-color: rgba(248, 113, 113, 0.35); color: var(--red); }
+
+    .badge { font-size: 0.68rem; padding: 2px 6px; border-radius: 5px; font-weight: 700; background: var(--cyan-soft); color: var(--cyan); white-space: nowrap; }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); }
+    .badge.purple { background: var(--purple-soft); color: var(--purple); }
+    .btn-dashed { width: 100%; margin-top: 6px; padding: 7px; background: transparent; border: 1px dashed var(--border-strong); color: var(--muted); border-radius: 7px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+    .btn-dashed:hover { color: var(--text); background: var(--surface); }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+    .panel-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .panel-hdr h2 { font-size: 1.02rem; font-weight: 700; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+
+    .milestone { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 13px; margin-bottom: 14px; }
+    .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 12px; }
+    .sc-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .sc-box.black { border-left: 3px solid #e5e7eb; }
+    .sc-box.blue { border-left: 3px solid var(--cyan); }
+    .sc-box.green { border-left: 3px solid var(--green); }
+    .sc-box.purple { border-left: 3px solid var(--purple); }
+
+    .form-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1.2fr auto; gap: 8px; margin-bottom: 14px; align-items: end; }
+    .loan-form-grid { display: grid; grid-template-columns: 1.5fr 1fr 1.3fr 1fr auto; gap: 8px; margin-bottom: 14px; align-items: end; }
+    .f-lbl { display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; font-weight: 600; }
+
+    .piggy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .piggy-card { background: var(--bg); border: 1px solid var(--border); border-top: 2px solid var(--amber); border-radius: 10px; padding: 13px; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: hidden; }
+    .mov-form { display: grid; grid-template-columns: 94px 1fr 78px; gap: 6px; align-items: center; }
+    .mov-form .mov-submit { grid-column: 1 / -1; width: 100%; padding: 7px; }
+    .mov-list { max-height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-top: 6px; border-top: 1px solid var(--border); }
+    .mov-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.77rem; padding: 5px 7px; background: var(--surface); border-radius: 6px; min-width: 0; }
+
+    .note-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .note-card.done { opacity: 0.6; }
+    .note-card.done .note-text { text-decoration: line-through; color: var(--green); }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; justify-content: center; align-items: center; z-index: 999; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; padding: 20px; width: 100%; max-width: 350px; }
+    .modal h3 { font-size: 1rem; margin-bottom: 14px; display: flex; justify-content: space-between; }
+    .modal-row { margin-bottom: 11px; }
+    .modal-row label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+    .modal-row input { width: 100%; }
+
+    @media (max-width: 768px) {
+      body { padding: 12px; }
+      header h1 { font-size: 1.15rem; }
+      .header-actions { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+      .header-actions .btn { padding: 7px 6px; font-size: 0.74rem; }
+
+      .tabs-nav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+      }
+      .tabs-nav::-webkit-scrollbar { display: none; }
+      .tab-btn { padding: 8px 12px; font-size: 0.8rem; flex-shrink: 0; }
+
+      .top-bar { padding: 12px; gap: 10px; }
+      .bar-group { width: 100%; justify-content: space-between; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .kpi { padding: 10px; }
+      .kpi .val { font-size: 0.96rem; }
+
+      .grid-2 { grid-template-columns: 1fr; gap: 12px; }
+      .card-body { padding: 11px; }
+      .item-row { grid-template-columns: 1fr 74px 28px 28px 28px; gap: 4px; }
+      .item-row.fixed { grid-template-columns: 1fr 74px 28px 28px; gap: 4px; }
+
+      .form-grid, .loan-form-grid { grid-template-columns: 1fr; }
+      .piggy-grid { grid-template-columns: 1fr; }
+      .mov-form { grid-template-columns: 92px 1fr 76px; }
+
+      input, select, textarea { font-size: 16px !important; padding: 7px 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1><span class="dot">◈</span> Control Financiero</h1>
+    <div class="header-actions">
+      <button class="btn" onclick="undoAction()">↩ Deshacer</button>
+      <button class="btn btn-green" onclick="exportBackupJSON()">↓ Exportar</button>
+      <button class="btn" onclick="document.getElementById('import-file').click()">↑ Importar</button>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importBackupJSON(event)">
+      <button class="btn btn-red" onclick="resetDefaultData()">↺ Reset</button>
+    </div>
+  </header>
+
+  <nav class="tabs-nav">
+    <button class="tab-btn active" id="nav-budget" onclick="switchTab('budget', this)">Presupuesto</button>
+    <button class="tab-btn" id="nav-debts-overview" onclick="switchTab('debts-overview', this)">Deudas & Radar</button>
+    <button class="tab-btn" id="nav-programming" onclick="switchTab('programming', this)">Programación Extra</button>
+    <button class="tab-btn" id="nav-reales" onclick="switchTab('reales', this)">Gastos Reales</button>
+    <button class="tab-btn" id="nav-shared-debts" onclick="switchTab('shared-debts', this)">Cuentas Compartidas</button>
+    <button class="tab-btn" id="nav-loans" onclick="switchTab('loans', this)">Préstamos</button>
+    <button class="tab-btn" id="nav-piggies" onclick="switchTab('piggies', this)">Cofrinhos</button>
+    <button class="tab-btn" id="nav-notes" onclick="switchTab('notes', this)">Notas</button>
+    <button class="tab-btn" id="nav-history" onclick="switchTab('history', this)">Historial</button>
+  </nav>
+
+  <!-- 1. PRESUPUESTO -->
+  <div id="tab-budget" class="tab-content active">
+    <div class="top-bar">
+      <div class="bar-group">
+        <label>Mes: <select id="active-month-select" onchange="changeActiveMonth(this.value)"></select></label>
+        <button class="btn" onclick="addMonthOption()">+ Mes</button>
+        <button class="btn btn-amber" onclick="closeCurrentMonth()" title="Guarda resumen en Historial y avanza al siguiente mes">🔒 Cerrar Mes</button>
+      </div>
+      <div class="bar-group">
+        <label>Ingreso Mensual <input type="number" step="0.01" id="salary-input" value="0" style="width:110px" oninput="updateMonthSalary(this.value)"></label>
+        <label style="color:var(--muted); font-size:0.78rem; cursor:pointer; display:flex; align-items:center; gap:5px;">
+          <input type="checkbox" id="exclude-paid-toggle" checked onchange="calculate()"> Restar pagados
+        </label>
+      </div>
+    </div>
+
+    <!-- Referencia de proporción -->
+    <div class="alerts-strip" id="ratio-strip"></div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="lbl">Ingreso Total</div><div class="val" id="sum-salary">R$ 0,00</div></div>
+      <div class="kpi k-cyan"><div class="lbl">Necesidades</div><div class="val" id="sum-needs" style="color:var(--cyan)">R$ 0,00</div><div class="sub" id="sum-needs-pct">0% del ingreso</div></div>
+      <div class="kpi k-purple"><div class="lbl">Gustos</div><div class="val" id="sum-wants" style="color:var(--purple)">R$ 0,00</div><div class="sub" id="sum-wants-pct">0% del ingreso</div></div>
+      <div class="kpi k-red"><div class="lbl">Falta por Pagar</div><div class="val" id="sum-pending-pay" style="color:var(--red)">R$ 0,00</div><div class="sub" id="sum-already-paid">Pagado: R$ 0,00</div></div>
+      <div class="kpi k-green"><div class="lbl">Disponible Previsto</div><div class="val" id="main-disponible" style="color:var(--green)">R$ 0,00</div></div>
+    </div>
+
+    <div class="grid-2">
+      <!-- NECESIDADES -->
+      <div class="card">
+        <div class="card-hdr hdr-needs"><span>Necesidades</span><span style="color:var(--muted); font-size:0.76rem;">Esenciales</span></div>
+        <div class="card-body">
+          <div class="sub-box">
+            <div class="sub-hdr"><span>Fijos / Mensuales</span><span id="sub-needs-fixed">R$ 0,00</span></div>
+            <div id="list-needs-fixed"></div>
+            <button class="btn-dashed" onclick="addItem('needs', false)">+ Fijo / Mensual</button>
+          </div>
+          <div class="sub-box">
+            <div class="sub-hdr"><span>Parcelados</span><span id="sub-needs-inst">R$ 0,00</span></div>
+            <div id="list-needs-inst"></div>
+            <button class="btn-dashed" onclick="addItem('needs', true)">+ Parcelado</button>
+          </div>
+        </div>
+        <div class="card-ftr"><span>Total Necesidades</span><span id="total-needs" style="color:var(--cyan)">R$ 0,00</span></div>
+      </div>
+
+      <!-- GUSTOS -->
+      <div class="card">
+        <div class="card-hdr hdr-wants"><span>Gustos / Personal</span><span style="color:var(--muted); font-size:0.76rem;">Estilo de vida</span></div>
+        <div class="card-body">
+          <div class="sub-box">
+            <div class="sub-hdr"><span>Fijos / Mensuales</span><span id="sub-wants-fixed">R$ 0,00</span></div>
+            <div id="list-wants-fixed"></div>
+            <button class="btn-dashed" onclick="addItem('wants', false)">+ Fijo / Mensual</button>
+          </div>
+          <div class="sub-box">
+            <div class="sub-hdr"><span>Parcelados</span><span id="sub-wants-inst">R$ 0,00</span></div>
+            <div id="list-wants-inst"></div>
+            <button class="btn-dashed" onclick="addItem('wants', true)">+ Parcelado</button>
+          </div>
+          <div class="sub-box one-time-box">
+            <div class="sub-hdr"><span style="color:var(--purple);">Gastos de una sola vez</span><span id="sub-wants-onetime" style="color:var(--purple);">R$ 0,00</span></div>
+            <div id="list-wants-onetime"></div>
+            <button class="btn-dashed" onclick="addOneTimeExpense()">+ Gasto de una sola vez</button>
+          </div>
+        </div>
+        <div class="card-ftr"><span>Total Gustos</span><span id="total-wants" style="color:var(--purple)">R$ 0,00</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. DEUDAS & RADAR DE LIQUIDEZ -->
+  <div id="tab-debts-overview" class="tab-content">
+    <div class="panel">
+      <div class="panel-hdr">
+        <h2>Radar de Liquidez & Deudas Parceladas</h2>
+        <label style="font-size:0.82rem; color:var(--muted);">Ver mes:
+          <select id="debts-month-select" onchange="changeDebtsMonth(this.value)"></select>
+        </label>
+      </div>
+
+      <div id="liquidity-radar-banner" style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:16px; font-size:0.84rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;"></div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">Valor Original</div><div class="val" id="do-total-original">R$ 0,00</div></div>
+        <div class="kpi k-green"><div class="lbl">Ya Amortizado</div><div class="val" id="do-total-amortized" style="color:var(--green)">R$ 0,00</div></div>
+        <div class="kpi k-cyan"><div class="lbl">Saldo para Liquidar</div><div class="val" id="do-total-liquidate" style="color:var(--cyan)">R$ 0,00</div></div>
+        <div class="kpi k-purple"><div class="lbl">Cuota Mensual</div><div class="val" id="do-monthly-sum" style="color:var(--purple)">R$ 0,00</div></div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Descripción</th>
+              <th>Cuota</th>
+              <th>Mes Libre</th>
+              <th>Cuota Mes</th>
+              <th>Total</th>
+              <th>Pagado</th>
+              <th>Saldo Restante</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="debts-overview-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. PROGRAMACIÓN EXTRA -->
+  <div id="tab-programming" class="tab-content">
+    <div class="panel">
+      <div class="panel-hdr">
+        <h2>Programación Extra (Escenarios)</h2>
+        <button class="btn btn-green" onclick="addProgrammingMilestone()">+ Nuevo Hito</button>
+      </div>
+      <div id="programming-container"></div>
+    </div>
+  </div>
+
+  <!-- 4. GASTOS REALES -->
+  <div id="tab-reales" class="tab-content">
+    <div class="panel">
+      <div class="panel-hdr">
+        <h2>Gastos Reales (Del Sobrante)</h2>
+        <label style="font-size:0.82rem; color:var(--muted);">Filtrar medio:
+          <select id="real-bank-filter" onchange="renderRealExpenses()">
+            <option value="ALL">Todos los medios</option>
+            <option value="Débito">Débito</option>
+            <option value="Crédito">Crédito</option>
+            <option value="Pix / Transferencia">Pix / Transferencia</option>
+            <option value="Efectivo">Efectivo</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">Disponible Inicial</div><div class="val" id="rs-disponible-inicial">R$ 0,00</div></div>
+        <div class="kpi k-red"><div class="lbl">Total Gastos Reales</div><div class="val" id="rs-total-real" style="color:var(--red)">R$ 0,00</div></div>
+        <div class="kpi k-cyan"><div class="lbl">Subtotal Filtro</div><div class="val" id="rs-filtered-real" style="color:var(--cyan)">R$ 0,00</div></div>
+        <div class="kpi k-green"><div class="lbl">Sobrante Final</div><div class="val" id="rs-sobrante-final" style="color:var(--green)">R$ 0,00</div></div>
+      </div>
+
+      <form class="form-grid" onsubmit="addRealExpense(event)">
+        <div><label class="f-lbl">Descripción</label><input type="text" id="real-desc" placeholder="Descripción del gasto" style="width:100%" required></div>
+        <div><label class="f-lbl">Valor</label><input type="number" step="0.01" id="real-val" placeholder="0.00" style="width:100%" required></div>
+        <div><label class="f-lbl">Fecha</label><input type="date" id="real-date" style="width:100%"></div>
+        <div><label class="f-lbl">Medio de Pago</label>
+          <select id="real-bank" style="width:100%">
+            <option value="Débito">Débito</option>
+            <option value="Crédito">Crédito</option>
+            <option value="Pix / Transferencia">Pix / Transferencia</option>
+            <option value="Efectivo">Efectivo</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">+ Registrar</button>
+      </form>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Fecha</th><th>Descripción</th><th>Medio</th><th>Valor</th><th></th></tr></thead>
+          <tbody id="real-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. CUENTAS COMPARTIDAS -->
+  <div id="tab-shared-debts" class="tab-content">
+    <div class="panel">
+      <div class="panel-hdr">
+        <h2>Cuentas Compartidas & Ajustes</h2>
+        <button class="btn" onclick="addSharedDebt()">+ Agregar Concepto</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Estado</th><th>Concepto</th><th>Tipo</th><th>Valor</th><th></th></tr></thead>
+          <tbody id="shared-debts-tbody"></tbody>
+        </table>
+      </div>
+      <div class="kpi-grid" style="margin-top:16px;">
+        <div class="kpi k-red"><div class="lbl">Pendiente (Por pagar)</div><div class="val" id="sd-total-user-pays" style="color:var(--red)">R$ 0,00</div></div>
+        <div class="kpi k-green"><div class="lbl">Pendiente (Por cobrar)</div><div class="val" id="sd-total-dad-pays" style="color:var(--green)">R$ 0,00</div></div>
+        <div class="kpi k-cyan"><div class="lbl">Balance Neto Pendiente</div><div class="val" id="sd-net-transfer" style="color:var(--cyan)">R$ 0,00</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. PRÉSTAMOS A PERSONAS (DESDE COFRINHOS) -->
+  <div id="tab-loans" class="tab-content">
+    <div class="panel">
+      <div class="panel-hdr">
+        <h2>Préstamos a Personas (Vinculado a Cofrinhos)</h2>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi k-amber"><div class="lbl">Total Prestado Pendiente</div><div class="val" id="loans-pending-total" style="color:var(--amber)">R$ 0,00</div></div>
+        <div class="kpi k-green"><div class="lbl">Total Ya Recuperado</div><div class="val" id="loans-returned-total" style="color:var(--green)">R$ 0,00</div></div>
+      </div>
+
+      <form class="loan-form-grid" onsubmit="addPersonLoan(event)">
+        <div><label class="f-lbl">Persona / Concepto</label><input type="text" id="loan-person" placeholder="Nombre de la persona" style="width:100%" required></div>
+        <div><label class="f-lbl">Monto</label><input type="number" step="0.01" id="loan-amount" placeholder="0.00" style="width:100%" required></div>
+        <div><label class="f-lbl">Cofrinho de Origen</label><select id="loan-piggy-select" style="width:100%"></select></div>
+        <div><label class="f-lbl">Fecha</label><input type="date" id="loan-date" style="width:100%"></div>
+        <button type="submit" class="btn btn-primary">+ Prestar</button>
+      </form>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Estado</th>
+              <th>Persona</th>
+              <th>Cofrinho Origen</th>
+              <th>Fecha</th>
+              <th>Monto</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="loans-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. COFRINHOS & MOVIMIENTOS -->
+  <div id="tab-piggies" class="tab-content">
+    <div class="panel">
+      <div class="panel-hdr">
+        <h2>Cofrinhos & Movimientos</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-green" onclick="transferSurplusToPiggy()">→ Transferir Sobrante Final</button>
+          <button class="btn" onclick="addPiggyBox()">+ Nueva Alcancía</button>
+        </div>
+      </div>
+      <div id="piggy-container" class="piggy-grid"></div>
+      <div style="margin-top:16px; padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="color:var(--muted); font-size:0.82rem; text-transform:uppercase; font-weight:700;">Total Guardado</span>
+        <span id="total-piggy-val" style="font-size:1.25rem; font-weight:700; color:var(--amber);">R$ 0,00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. NOTAS & RECORDATORIOS -->
+  <div id="tab-notes" class="tab-content">
+    <div class="panel">
+      <div class="panel-hdr">
+        <h2>Notas & Recordatorios Financieros</h2>
+      </div>
+      <form style="display:grid; grid-template-columns: 1fr 140px auto; gap:8px; margin-bottom:14px;" onsubmit="addFinancialNote(event)">
+        <input type="text" id="note-text" placeholder="Escribe un recordatorio o nota financiera..." required>
+        <select id="note-tag">
+          <option value="Recordatorio">Recordatorio</option>
+          <option value="Urgente">Urgente</option>
+          <option value="Meta">Meta</option>
+          <option value="Idea">Idea</option>
+        </select>
+        <button type="submit" class="btn btn-primary">+ Guardar</button>
+      </form>
+      <div id="notes-container"></div>
+    </div>
+  </div>
+
+  <!-- 9. HISTORIAL DE MESES CERRADOS -->
+  <div id="tab-history" class="tab-content">
+    <div class="panel">
+      <div class="panel-hdr">
+        <h2>Historial de Meses Cerrados</h2>
+      </div>
+      <div id="history-container"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CUOTAS -->
+  <div class="modal-bg" id="inst-modal">
+    <div class="modal">
+      <h3><span>Configurar Parcelas</span><button class="icon-btn" onclick="closeModal()">✕</button></h3>
+      <div class="modal-row"><label>Cuota Actual en Mes Base</label><input type="number" id="m-current" min="1"></div>
+      <div class="modal-row"><label>Total de Cuotas</label><input type="number" id="m-total" min="1"></div>
+      <div class="modal-row"><label>Valor Total del Producto</label><input type="number" step="0.01" id="m-val"></div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:8px;" onclick="saveModal()">Guardar</button>
+    </div>
+  </div>
+
+  <script>
+    const STORE_KEY = 'control_financiero_compartible_v1';
+
+    const defaultMonths = [
+      'Mes 1', 'Mes 2', 'Mes 3', 'Mes 4',
+      'Mes 5', 'Mes 6', 'Mes 7', 'Mes 8',
+      'Mes 9', 'Mes 10', 'Mes 11', 'Mes 12'
+    ];
+
+    const defaultProgramming = [
+      {
+        id: 'm-1', title: 'Hito 1', carryOverFromPrev: false,
+        incomes: [{ desc: 'Ingreso extra', val: 0 }],
+        expenses: [{ desc: 'Gasto previsto', val: 0 }],
+        debtsPayoff: 0, tabletPayoff: 0
+      }
+    ];
+
+    const initialData = {
+      needs: [
+        { id: 101, desc: 'Vivienda / Servicios', val: 0, isInstallment: false },
+        { id: 102, desc: 'Compra en cuotas', val: 0, isInstallment: true, instCurrent: 1, instTotal: 3, totalVal: 0 }
+      ],
+      wants: [
+        { id: 201, desc: 'Ocio / Personal', val: 0, isInstallment: false },
+        { id: 202, desc: 'Gasto parcelado', val: 0, isInstallment: true, instCurrent: 1, instTotal: 4, totalVal: 0 }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORE_KEY)) || {
+      salary: 0,
+      salaryByMonth: { 0: 0 },
+      months: defaultMonths,
+      activeMonthIdx: 0,
+      debtsMonthIdx: 0,
+      paidByMonth: {},
+      oneTimeByMonth: {},
+      data: initialData,
+      programming: JSON.parse(JSON.stringify(defaultProgramming)),
+      realExpenses: [
+        { desc: 'Compra rápida ejemplo', val: 0, date: new Date().toISOString().split('T')[0], bank: 'Débito' }
+      ],
+      sharedDebts: [
+        { id: 1, desc: 'Gasto compartido ejemplo', type: 'user_pays', val: 0, done: false }
+      ],
+      personLoans: [],
+      piggies: [
+        { id: 1, name: 'Cofrinho Principal', val: 0, goal: 1000, movements: [] },
+        { id: 2, name: 'Reserva Emergencia', val: 0, goal: 2000, movements: [] }
+      ],
+      notes: [
+        { id: 1, text: 'Edita los montos o agrega tus propios ítems en cada pestaña.', tag: 'Idea', date: new Date().toLocaleDateString('pt-BR'), done: false }
+      ],
+      closedHistory: []
+    };
+
+    if (!state.data || typeof state.data !== 'object') state.data = JSON.parse(JSON.stringify(initialData));
+    if (!Array.isArray(state.data.needs)) state.data.needs = [];
+    if (!Array.isArray(state.data.wants)) state.data.wants = [];
+    if (!Array.isArray(state.programming)) state.programming = JSON.parse(JSON.stringify(defaultProgramming));
+    if (!Array.isArray(state.closedHistory)) state.closedHistory = [];
+    if (!Array.isArray(state.personLoans)) state.personLoans = [];
+    if (!Array.isArray(state.notes)) state.notes = [];
+    if (!state.oneTimeByMonth || typeof state.oneTimeByMonth !== 'object') state.oneTimeByMonth = {};
+    if (!state.paidByMonth || typeof state.paidByMonth !== 'object') state.paidByMonth = {};
+    if (!state.salaryByMonth || typeof state.salaryByMonth !== 'object') state.salaryByMonth = { [state.activeMonthIdx || 0]: state.salary || 0 };
+    if (typeof state.debtsMonthIdx !== 'number') state.debtsMonthIdx = state.activeMonthIdx || 0;
+    (state.piggies || []).forEach(p => { if (!Array.isArray(p.movements)) p.movements = []; });
+
+    let historyStack = [];
+    let currentModalTarget = { cat: '', id: null };
+    let lastDisponiblePrevisto = 0;
+
+    function persist() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    function pushHistory() {
+      historyStack.push(JSON.parse(JSON.stringify(state)));
+      if (historyStack.length > 20) historyStack.shift();
+    }
+    function undoAction() {
+      if (!historyStack.length) return alert('No hay acciones recientes para deshacer.');
+      state = historyStack.pop();
+      persist();
+      renderAll();
+    }
+    function resetDefaultData() {
+      if (confirm('¿Reiniciar la plantilla a su estado limpio inicial?')) {
+        localStorage.removeItem(STORE_KEY);
+        location.reload();
+      }
+    }
+    function fmt(v) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0); }
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getMonthSalary(mIdx = state.activeMonthIdx) {
+      if (state.salaryByMonth[mIdx] !== undefined) return parseFloat(state.salaryByMonth[mIdx]) || 0;
+      return parseFloat(state.salary) || 0;
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (id === 'debts-overview') renderDebtsOverview();
+      if (id === 'programming') renderProgramming();
+      if (id === 'loans') renderPersonLoans();
+      if (id === 'piggies') renderPiggies();
+      if (id === 'notes') renderNotes();
+      if (id === 'history') renderClosedHistory();
+    }
+
+    function renderMonthSelectors() {
+      const s1 = document.getElementById('active-month-select');
+      const s2 = document.getElementById('debts-month-select');
+      s1.innerHTML = '';
+      if (s2) s2.innerHTML = '';
+      state.months.forEach((m, idx) => {
+        const label = idx === 0 ? `${m} (Base)` : `${m} (+${idx})`;
+        s1.innerHTML += `<option value="${idx}" ${idx === state.activeMonthIdx ? 'selected' : ''}>${esc(label)}</option>`;
+        if (s2) s2.innerHTML += `<option value="${idx}" ${idx === state.debtsMonthIdx ? 'selected' : ''}>${esc(label)}</option>`;
+      });
+    }
+
+    function changeActiveMonth(val) {
+      pushHistory();
+      const idx = parseInt(val) || 0;
+      state.activeMonthIdx = idx;
+      state.debtsMonthIdx = idx;
+      persist();
+      renderAll();
+    }
+
+    function changeDebtsMonth(val) {
+      state.debtsMonthIdx = parseInt(val) || 0;
+      persist();
+      renderDebtsOverview();
+    }
+
+    function addMonthOption() {
+      const name = prompt('Nombre del mes (ej. Enero):');
+      if (name && name.trim()) {
+        pushHistory();
+        state.months.push(name.trim());
+        persist();
+        renderMonthSelectors();
+      }
+    }
+
+    function closeCurrentMonth() {
+      const monthName = state.months[state.activeMonthIdx] || 'Mes Actual';
+      const currentSalary = getMonthSalary(state.activeMonthIdx);
+      const totalReal = state.realExpenses.reduce((a, b) => a + (parseFloat(b.val) || 0), 0);
+      const sobranteFinal = lastDisponiblePrevisto - totalReal;
+
+      if (!confirm(`¿Cerrar "${monthName}"?\n\n• Sobrante Final: ${fmt(sobranteFinal)}\n• Se guardará un resumen en Historial.\n• Se limpiarán los Gastos Reales para el siguiente mes.`)) return;
+
+      pushHistory();
+      state.closedHistory.unshift({
+        id: Date.now(),
+        closedAt: new Date().toLocaleDateString('pt-BR'),
+        monthName,
+        salary: currentSalary,
+        disponiblePrevisto: lastDisponiblePrevisto,
+        totalRealExpenses: totalReal,
+        sobranteFinal,
+        realExpensesSnapshot: [...state.realExpenses]
+      });
+
+      if (sobranteFinal > 0 && state.piggies.length > 0) {
+        if (confirm(`¿Deseas sumar el sobrante (${fmt(sobranteFinal)}) a "${state.piggies[0].name}"?`)) {
+          const p0 = state.piggies[0];
+          p0.val = parseFloat(((parseFloat(p0.val) || 0) + sobranteFinal).toFixed(2));
+          p0.movements.unshift({
+            id: Date.now() + 1,
+            type: 'in',
+            desc: `Cierre ${monthName}`,
+            val: sobranteFinal,
+            date: new Date().toLocaleDateString('pt-BR')
+          });
+        }
+      }
+
+      state.realExpenses = [];
+      if (state.activeMonthIdx + 1 >= state.months.length) {
+        state.months.push(`Mes ${state.months.length + 1}`);
+      }
+      state.activeMonthIdx += 1;
+      state.debtsMonthIdx = state.activeMonthIdx;
+      persist();
+      renderAll();
+      alert(`¡${monthName} cerrado y guardado en Historial!`);
+    }
+
+    function renderClosedHistory() {
+      const box = document.getElementById('history-container');
+      if (!box) return;
+      if (!state.closedHistory.length) {
+        box.innerHTML = `<p style="color:var(--muted); font-size:0.86rem;">Aún no has cerrado ningún mes. Usa <b>🔒 Cerrar Mes</b> en Presupuesto cuando termines el período.</p>`;
+        return;
+      }
+      box.innerHTML = state.closedHistory.map(h => `
+        <div class="milestone" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <div style="font-weight:700; font-size:0.95rem;">${esc(h.monthName)} <span style="color:var(--muted); font-size:0.75rem;">(Cerrado el ${esc(h.closedAt)})</span></div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-top:3px;">
+              Ingreso: <b>${fmt(h.salary)}</b> · Gastos Reales: <b style="color:var(--red)">${fmt(h.totalRealExpenses)}</b>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.72rem; color:var(--muted); text-transform:uppercase;">Sobrante Final</div>
+            <div style="font-weight:700; font-size:1.05rem; color:${h.sobranteFinal >= 0 ? 'var(--green)' : 'var(--red)'};">${fmt(h.sobranteFinal)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function isItemPaidInMonth(id, mIdx) { return !!(state.paidByMonth[mIdx] && state.paidByMonth[mIdx][id]); }
+    function togglePaid(id) {
+      pushHistory();
+      const m = state.activeMonthIdx;
+      if (!state.paidByMonth[m]) state.paidByMonth[m] = {};
+      state.paidByMonth[m][id] = !state.paidByMonth[m][id];
+      persist();
+      renderBudgetLists();
+      calculate();
+    }
+
+    function getOneTimeList(mIdx) {
+      if (!Array.isArray(state.oneTimeByMonth[mIdx])) state.oneTimeByMonth[mIdx] = [];
+      return state.oneTimeByMonth[mIdx];
+    }
+
+    function addOneTimeExpense() {
+      pushHistory();
+      const list = getOneTimeList(state.activeMonthIdx);
+      list.push({ id: Date.now() + Math.floor(Math.random() * 999), desc: 'Gasto único', val: 0, paid: false });
+      persist();
+      renderBudgetLists();
+      calculate();
+    }
+
+    function updateOneTimeField(id, field, rawVal) {
+      const list = getOneTimeList(state.activeMonthIdx);
+      const it = list.find(i => i.id === id);
+      if (!it) return;
+      it[field] = field === 'val' ? (parseFloat(rawVal) || 0) : rawVal;
+      persist();
+      calculate();
+    }
+
+    function toggleOneTimePaid(id) {
+      pushHistory();
+      const list = getOneTimeList(state.activeMonthIdx);
+      const it = list.find(i => i.id === id);
+      if (it) it.paid = !it.paid;
+      persist();
+      renderBudgetLists();
+      calculate();
+    }
+
+    function removeOneTimeExpense(id) {
+      pushHistory();
+      const m = state.activeMonthIdx;
+      state.oneTimeByMonth[m] = getOneTimeList(m).filter(i => i.id !== id);
+      persist();
+      renderBudgetLists();
+      calculate();
+    }
+
+    function getItemStatusForMonth(item, mIdx) {
+      if (!item.isInstallment) return { active: true };
+      const cur = (parseInt(item.instCurrent) || 1) + mIdx;
+      const tot = parseInt(item.instTotal) || 1;
+      return { active: cur <= tot, currentInst: cur, totalInst: tot };
+    }
+
+    function getInstallmentDebtBreakdown(item, targetMonthIdx) {
+      const monthlyVal = parseFloat(item.val) || 0;
+      const baseCurrent = parseInt(item.instCurrent) || 1;
+      const totalInst = parseInt(item.instTotal) || 1;
+      const originalTotal = (parseFloat(item.totalVal) > 0) ? parseFloat(item.totalVal) : (monthlyVal * totalInst);
+      const projectedInst = baseCurrent + targetMonthIdx;
+      const monthsLeftFromBase = Math.max(0, totalInst - baseCurrent);
+      const freeMonthIdx = Math.min(state.months.length - 1, monthsLeftFromBase);
+      const freeMonthName = state.months[freeMonthIdx] || `+${monthsLeftFromBase} meses`;
+
+      if (projectedInst > totalInst) {
+        return { active: false, currentInst: totalInst, totalInst, monthlyVal, originalTotal, amortized: originalTotal, remainingToLiquidate: 0, paidThisMonth: false, freeMonthName };
+      }
+      const paidThisMonth = isItemPaidInMonth(item.id, targetMonthIdx);
+      const paidCount = Math.min(totalInst, Math.max(0, projectedInst - 1) + (paidThisMonth ? 1 : 0));
+      const amortized = Math.min(originalTotal, paidCount * (originalTotal / totalInst));
+      return {
+        active: true, currentInst: projectedInst, totalInst, monthlyVal, originalTotal,
+        amortized, remainingToLiquidate: Math.max(0, originalTotal - amortized), paidThisMonth, freeMonthName
+      };
+    }
+
+    function renderBudgetLists() {
+      document.getElementById('salary-input').value = getMonthSalary(state.activeMonthIdx);
+
+      ['needs', 'wants'].forEach(cat => {
+        const fBox = document.getElementById(`list-${cat}-fixed`);
+        const iBox = document.getElementById(`list-${cat}-inst`);
+        fBox.innerHTML = '';
+        iBox.innerHTML = '';
+
+        state.data[cat].forEach(item => {
+          const st = getItemStatusForMonth(item, state.activeMonthIdx);
+          if (!st.active) return;
+          const paid = isItemPaidInMonth(item.id, state.activeMonthIdx);
+
+          if (!item.isInstallment) {
+            fBox.innerHTML += `
+              <div class="item-row fixed ${paid ? 'paid' : ''}">
+                <div class="item-desc"><input type="text" value="${esc(item.desc)}" oninput="updateItemField('${cat}', ${item.id}, 'desc', this.value)"></div>
+                <input type="number" step="0.01" value="${item.val}" oninput="updateItemField('${cat}', ${item.id}, 'val', this.value)">
+                <button class="icon-btn ${paid ? 'on-green' : ''}" onclick="togglePaid(${item.id})">✓</button>
+                <button class="icon-btn del" onclick="removeItem('${cat}', ${item.id})">✕</button>
+              </div>`;
+          } else {
+            iBox.innerHTML += `
+              <div class="item-row ${paid ? 'paid' : ''}">
+                <div class="item-desc">
+                  <input type="text" value="${esc(item.desc)}" oninput="updateItemField('${cat}', ${item.id}, 'desc', this.value)">
+                  <span class="badge">${st.currentInst}/${st.totalInst}</span>
+                </div>
+                <input type="number" step="0.01" value="${item.val}" oninput="updateItemField('${cat}', ${item.id}, 'val', this.value)">
+                <button class="icon-btn ${paid ? 'on-green' : ''}" onclick="togglePaid(${item.id})">✓</button>
+                <button class="icon-btn on-blue" onclick="openModal('${cat}', ${item.id})">≡</button>
+                <button class="icon-btn del" onclick="removeItem('${cat}', ${item.id})">✕</button>
+              </div>`;
+          }
+        });
+      });
+
+      const otBox = document.getElementById('list-wants-onetime');
+      if (otBox) {
+        const otList = getOneTimeList(state.activeMonthIdx);
+        otBox.innerHTML = otList.length ? otList.map(it => `
+          <div class="item-row fixed ${it.paid ? 'paid' : ''}">
+            <div class="item-desc">
+              <input type="text" value="${esc(it.desc)}" oninput="updateOneTimeField(${it.id}, 'desc', this.value)">
+            </div>
+            <input type="number" step="0.01" value="${it.val}" oninput="updateOneTimeField(${it.id}, 'val', this.value)">
+            <button class="icon-btn ${it.paid ? 'on-green' : ''}" onclick="toggleOneTimePaid(${it.id})">✓</button>
+            <button class="icon-btn del" onclick="removeOneTimeExpense(${it.id})">✕</button>
+          </div>
+        `).join('') : `<div style="font-size:0.76rem; color:var(--muted); padding:2px 0;">Sin gastos únicos en este mes.</div>`;
+      }
+    }
+
+    function updateItemField(cat, id, field, rawVal) {
+      const it = state.data[cat].find(i => i.id === id);
+      if (!it) return;
+      it[field] = field === 'val' ? (parseFloat(rawVal) || 0) : rawVal;
+      persist();
+      calculate();
+    }
+
+    function updateMonthSalary(rawVal) {
+      const val = parseFloat(rawVal) || 0;
+      state.salaryByMonth[state.activeMonthIdx] = val;
+      if (state.activeMonthIdx === 0) state.salary = val;
+      persist();
+      calculate();
+    }
+
+    function addItem(cat, isInst) {
+      pushHistory();
+      const id = Date.now() + Math.floor(Math.random() * 999);
+      const it = { id, desc: isInst ? 'Nueva cuota' : 'Nuevo gasto', val: 0, isInstallment: isInst };
+      if (isInst) { it.instCurrent = 1; it.instTotal = 6; it.totalVal = 0; }
+      state.data[cat].push(it);
+      persist();
+      renderBudgetLists();
+      calculate();
+      if (isInst) openModal(cat, id);
+    }
+
+    function removeItem(cat, id) {
+      pushHistory();
+      state.data[cat] = state.data[cat].filter(i => i.id !== id);
+      persist();
+      renderBudgetLists();
+      calculate();
+    }
+
+    function openModal(cat, id) {
+      currentModalTarget = { cat, id };
+      const it = state.data[cat].find(i => i.id === id);
+      if (!it) return;
+      document.getElementById('m-current').value = it.instCurrent || 1;
+      document.getElementById('m-total').value = it.instTotal || 1;
+      document.getElementById('m-val').value = it.totalVal || '';
+      document.getElementById('inst-modal').classList.add('open');
+    }
+
+    function closeModal() { document.getElementById('inst-modal').classList.remove('open'); }
+
+    function saveModal() {
+      const { cat, id } = currentModalTarget;
+      const it = state.data[cat].find(i => i.id === id);
+      if (it) {
+        pushHistory();
+        const cur = Math.max(1, parseInt(document.getElementById('m-current').value) || 1);
+        const tot = Math.max(cur, parseInt(document.getElementById('m-total').value) || cur);
+        const tv = parseFloat(document.getElementById('m-val').value) || 0;
+        it.instCurrent = cur; it.instTotal = tot; it.totalVal = tv;
+        if (tv > 0 && it.val === 0) it.val = parseFloat((tv / tot).toFixed(2));
+        persist();
+        renderBudgetLists();
+        calculate();
+      }
+      closeModal();
+    }
+
+    function renderRatioStrip(salary, needsTot, wantsTot) {
+      const box = document.getElementById('ratio-strip');
+      if (!box) return;
+      const s = salary > 0 ? salary : 1;
+      const items = [
+        { label: 'Necesidades sobre ingreso', pct: salary > 0 ? (needsTot / s) * 100 : 0, color: 'var(--cyan)' },
+        { label: 'Gustos sobre ingreso', pct: salary > 0 ? (wantsTot / s) * 100 : 0, color: 'var(--purple)' }
+      ];
+      box.innerHTML = items.map(x => {
+        const width = Math.min(100, Math.max(2, x.pct));
+        return `
+          <div class="alert-pill">
+            <div class="alert-pill-top">
+              <span>${x.label}</span>
+              <span style="color:${x.color}">${x.pct.toFixed(1)}%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${width}%; background:${x.color};"></div></div>
+          </div>`;
+      }).join('');
+    }
+
+    function calculate() {
+      const salary = getMonthSalary(state.activeMonthIdx);
+      const excludePaid = document.getElementById('exclude-paid-toggle').checked;
+
+      let totals = { needs: { fixed: 0, inst: 0, total: 0 }, wants: { fixed: 0, inst: 0, oneTime: 0, total: 0 } };
+      let paidSum = 0, pendingSum = 0;
+
+      ['needs', 'wants'].forEach(cat => {
+        state.data[cat].forEach(it => {
+          const st = getItemStatusForMonth(it, state.activeMonthIdx);
+          if (!st.active) return;
+          const v = parseFloat(it.val) || 0;
+          if (it.isInstallment) totals[cat].inst += v; else totals[cat].fixed += v;
+          totals[cat].total += v;
+          if (isItemPaidInMonth(it.id, state.activeMonthIdx)) paidSum += v; else pendingSum += v;
+        });
+      });
+
+      getOneTimeList(state.activeMonthIdx).forEach(it => {
+        const v = parseFloat(it.val) || 0;
+        totals.wants.oneTime += v;
+        totals.wants.total += v;
+        if (it.paid) paidSum += v; else pendingSum += v;
+      });
+
+      document.getElementById('sub-needs-fixed').innerText = fmt(totals.needs.fixed);
+      document.getElementById('sub-needs-inst').innerText = fmt(totals.needs.inst);
+      document.getElementById('total-needs').innerText = fmt(totals.needs.total);
+
+      document.getElementById('sub-wants-fixed').innerText = fmt(totals.wants.fixed);
+      document.getElementById('sub-wants-inst').innerText = fmt(totals.wants.inst);
+      const otSub = document.getElementById('sub-wants-onetime');
+      if (otSub) otSub.innerText = fmt(totals.wants.oneTime);
+      document.getElementById('total-wants').innerText = fmt(totals.wants.total);
+
+      const disponible = salary - (totals.needs.total + totals.wants.total);
+      lastDisponiblePrevisto = disponible;
+
+      const needsPct = salary > 0 ? ((totals.needs.total / salary) * 100).toFixed(1) : '0.0';
+      const wantsPct = salary > 0 ? ((totals.wants.total / salary) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('sum-salary').innerText = fmt(salary);
+      document.getElementById('sum-needs').innerText = fmt(totals.needs.total);
+      document.getElementById('sum-needs-pct').innerText = `${needsPct}% del ingreso`;
+      document.getElementById('sum-wants').innerText = fmt(totals.wants.total);
+      document.getElementById('sum-wants-pct').innerText = `${wantsPct}% del ingreso`;
+      document.getElementById('sum-pending-pay').innerText = fmt(excludePaid ? pendingSum : (pendingSum + paidSum));
+      document.getElementById('sum-already-paid').innerText = `Pagado: ${fmt(paidSum)}`;
+      document.getElementById('main-disponible').innerText = fmt(disponible);
+
+      renderRatioStrip(salary, totals.needs.total, totals.wants.total);
+      calculateRealSummary(disponible);
+      renderDebtsOverview();
+    }
+
+    function renderDebtsOverview() {
+      const tbody = document.getElementById('debts-overview-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const targetIdx = state.debtsMonthIdx || 0;
+      let sumOrig = 0, sumAmort = 0, sumLiq = 0, sumMon = 0, maxFreeIdx = targetIdx;
+
+      const installmentItems = [...state.data.needs, ...state.data.wants].filter(item => item.isInstallment);
+      installmentItems.forEach(item => {
+        const baseCur = parseInt(item.instCurrent) || 1;
+        const totInst = parseInt(item.instTotal) || 1;
+        const endIdx = Math.max(0, totInst - baseCur);
+        if (endIdx > maxFreeIdx) maxFreeIdx = endIdx;
+
+        const info = getInstallmentDebtBreakdown(item, targetIdx);
+        if (!info.active) return;
+
+        sumOrig += info.originalTotal;
+        sumAmort += info.amortized;
+        sumLiq += info.remainingToLiquidate;
+        sumMon += info.monthlyVal;
+
+        const catName = state.data.needs.some(n => n.id === item.id) ? 'needs' : 'wants';
+        tbody.innerHTML += `
+          <tr>
+            <td><b>${esc(item.desc)}</b> ${info.paidThisMonth ? '<span style="color:var(--green);font-size:0.75rem;">✓</span>' : ''}</td>
+            <td><span class="badge">${info.currentInst}/${info.totalInst}</span></td>
+            <td style="color:var(--green); font-weight:600;">${esc(info.freeMonthName)}</td>
+            <td>${fmt(info.monthlyVal)}</td>
+            <td style="color:var(--muted)">${fmt(info.originalTotal)}</td>
+            <td style="color:var(--green)">${fmt(info.amortized)}</td>
+            <td style="color:var(--cyan); font-weight:700;">${fmt(info.remainingToLiquidate)}</td>
+            <td><button class="icon-btn on-blue" onclick="openModal('${catName}', ${item.id})">≡</button></td>
+          </tr>`;
+      });
+
+      const freeDateLabel = sumLiq === 0
+        ? 'Sin cuotas pendientes'
+        : (state.months[Math.min(state.months.length - 1, maxFreeIdx)] || 'Próximos meses');
+      const radar = document.getElementById('liquidity-radar-banner');
+      if (radar) {
+        radar.innerHTML = `
+          <span>📡 <b>Radar de Liquidez:</b> Término estimado de cuotas → <b style="color:var(--green)">${esc(freeDateLabel)}</b></span>
+          <span>Carga mensual actual: <b style="color:var(--cyan)">${fmt(sumMon)}/mes</b></span>
+        `;
+      }
+
+      document.getElementById('do-total-original').innerText = fmt(sumOrig);
+      document.getElementById('do-total-amortized').innerText = fmt(sumAmort);
+      document.getElementById('do-total-liquidate').innerText = fmt(sumLiq);
+      document.getElementById('do-monthly-sum').innerText = fmt(sumMon);
+    }
+
+    function renderProgramming() {
+      const box = document.getElementById('programming-container');
+      if (!box) return;
+      box.innerHTML = '';
+      let prevBlack = 0;
+
+      state.programming.forEach((m, idx) => {
+        const ownInc = (m.incomes || []).reduce((a, b) => a + (parseFloat(b.val) || 0), 0);
+        const carry = (idx > 0 && m.carryOverFromPrev) ? prevBlack : 0;
+        const avail = ownInc + carry;
+        const exp = (m.expenses || []).reduce((a, b) => a + (parseFloat(b.val) || 0), 0);
+        const dPay = parseFloat(m.debtsPayoff) || 0;
+        const tPay = parseFloat(m.tabletPayoff) || 0;
+
+        const bBlack = avail - exp;
+        const bBlue = avail - (exp + dPay);
+        const bGreen = avail - (exp + tPay);
+        const bPurple = avail - (exp + dPay + tPay);
+        prevBlack = bBlack;
+
+        const incHtml = (m.incomes || []).map((r, rIdx) => `
+          <div style="display:grid; grid-template-columns:1fr 90px 28px; gap:5px; margin-bottom:5px;">
+            <input type="text" value="${esc(r.desc)}" oninput="updateProgRow(${idx},'incomes',${rIdx},'desc',this.value)">
+            <input type="number" step="0.01" value="${r.val}" style="text-align:right" oninput="updateProgRow(${idx},'incomes',${rIdx},'val',this.value)">
+            <button class="icon-btn del" onclick="removeProgRow(${idx},'incomes',${rIdx})">✕</button>
+          </div>`).join('');
+
+        const expHtml = (m.expenses || []).map((r, rIdx) => `
+          <div style="display:grid; grid-template-columns:1fr 90px 28px; gap:5px; margin-bottom:5px;">
+            <input type="text" value="${esc(r.desc)}" oninput="updateProgRow(${idx},'expenses',${rIdx},'desc',this.value)">
+            <input type="number" step="0.01" value="${r.val}" style="text-align:right" oninput="updateProgRow(${idx},'expenses',${rIdx},'val',this.value)">
+            <button class="icon-btn del" onclick="removeProgRow(${idx},'expenses',${rIdx})">✕</button>
+          </div>`).join('');
+
+        box.innerHTML += `
+          <div class="milestone">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <input type="text" value="${esc(m.title)}" style="font-weight:700; color:var(--cyan);" oninput="updateProgMeta(${idx},'title',this.value)">
+                ${idx > 0 ? `<label style="font-size:0.78rem; color:var(--muted);"><input type="checkbox" ${m.carryOverFromPrev ? 'checked' : ''} onchange="toggleProgCarry(${idx},this.checked)"> Arrastrar sobrante (${fmt(carry)})</label>` : ''}
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span style="font-size:0.84rem;">Disponible: <b style="color:var(--green)">${fmt(avail)}</b></span>
+                <button class="icon-btn del" onclick="removeProgrammingMilestone(${idx})">🗑</button>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:12px; margin-bottom:10px;">
+              <div class="sub-box"><div class="sub-hdr"><span>A recibir</span><span>${fmt(ownInc)}</span></div>${incHtml}<button class="btn-dashed" onclick="addProgRow(${idx},'incomes')">+ Ingreso</button></div>
+              <div class="sub-box"><div class="sub-hdr"><span>A gastar</span><span>${fmt(exp)}</span></div>${expHtml}<button class="btn-dashed" onclick="addProgRow(${idx},'expenses')">+ Gasto</button></div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:10px;">
+              <div><label class="f-lbl">Extra A</label><input type="number" step="0.01" value="${dPay}" style="width:100%; text-align:right" oninput="updateProgMeta(${idx},'debtsPayoff',this.value)"></div>
+              <div><label class="f-lbl">Extra B</label><input type="number" step="0.01" value="${tPay}" style="width:100%; text-align:right" oninput="updateProgMeta(${idx},'tabletPayoff',this.value)"></div>
+            </div>
+            <div class="sc-grid">
+              <div class="sc-box black"><div style="font-size:0.72rem;color:var(--muted)">BASE · Solo hito</div><div style="font-size:0.78rem;">Gasta: ${fmt(exp)}</div><div style="font-weight:700;color:${bBlack>=0?'var(--green)':'var(--red)'}">Balance: ${fmt(bBlack)}</div></div>
+              <div class="sc-box blue"><div style="font-size:0.72rem;color:var(--cyan)">ESCENARIO A</div><div style="font-size:0.78rem;">Gasta: ${fmt(exp+dPay)}</div><div style="font-weight:700;color:${bBlue>=0?'var(--green)':'var(--red)'}">Balance: ${fmt(bBlue)}</div></div>
+              <div class="sc-box green"><div style="font-size:0.72rem;color:var(--green)">ESCENARIO B</div><div style="font-size:0.78rem;">Gasta: ${fmt(exp+tPay)}</div><div style="font-weight:700;color:${bGreen>=0?'var(--green)':'var(--red)'}">Balance: ${fmt(bGreen)}</div></div>
+              <div class="sc-box purple"><div style="font-size:0.72rem;color:var(--purple)">ESCENARIO A+B</div><div style="font-size:0.78rem;">Gasta: ${fmt(exp+dPay+tPay)}</div><div style="font-weight:700;color:${bPurple>=0?'var(--green)':'var(--red)'}">Balance: ${fmt(bPurple)}</div></div>
+            </div>
+          </div>`;
+      });
+    }
+
+    function addProgrammingMilestone() { pushHistory(); state.programming.push({ id: 'm-' + Date.now(), title: 'Nuevo Hito', carryOverFromPrev: true, incomes: [], expenses: [], debtsPayoff: 0, tabletPayoff: 0 }); persist(); renderProgramming(); }
+    function removeProgrammingMilestone(i) { pushHistory(); state.programming.splice(i, 1); persist(); renderProgramming(); }
+    function updateProgMeta(i, f, v) { state.programming[i][f] = f === 'title' ? v : (parseFloat(v) || 0); persist(); renderProgramming(); }
+    function toggleProgCarry(i, c) { pushHistory(); state.programming[i].carryOverFromPrev = c; persist(); renderProgramming(); }
+    function addProgRow(i, k) { pushHistory(); state.programming[i][k].push({ desc: 'Nuevo ítem', val: 0 }); persist(); renderProgramming(); }
+    function removeProgRow(i, k, r) { pushHistory(); state.programming[i][k].splice(r, 1); persist(); renderProgramming(); }
+    function updateProgRow(i, k, r, f, v) { state.programming[i][k][r][f] = f === 'val' ? (parseFloat(v) || 0) : v; persist(); renderProgramming(); }
+
+    function addRealExpense(e) {
+      e.preventDefault();
+      pushHistory();
+      state.realExpenses.push({
+        desc: document.getElementById('real-desc').value,
+        val: parseFloat(document.getElementById('real-val').value) || 0,
+        date: document.getElementById('real-date').value || new Date().toISOString().split('T')[0],
+        bank: document.getElementById('real-bank').value
+      });
+      persist();
+      document.getElementById('real-desc').value = '';
+      document.getElementById('real-val').value = '';
+      renderRealExpenses();
+      calculate();
+    }
+
+    function removeRealExpense(idx) { pushHistory(); state.realExpenses.splice(idx, 1); persist(); renderRealExpenses(); calculate(); }
+
+    function renderRealExpenses() {
+      const tbody = document.getElementById('real-table-body');
+      const filter = document.getElementById('real-bank-filter')?.value || 'ALL';
+      tbody.innerHTML = '';
+      let filteredSum = 0;
+
+      state.realExpenses.slice().reverse().forEach((item, index) => {
+        if (filter !== 'ALL' && item.bank !== filter) return;
+        filteredSum += parseFloat(item.val) || 0;
+        const actualIdx = state.realExpenses.length - 1 - index;
+        tbody.innerHTML += `
+          <tr>
+            <td style="color:var(--muted)">${esc(item.date)}</td>
+            <td><b>${esc(item.desc)}</b></td>
+            <td><span class="badge">${esc(item.bank)}</span></td>
+            <td style="color:var(--red); font-weight:700;">-${fmt(item.val)}</td>
+            <td><button class="icon-btn del" onclick="removeRealExpense(${actualIdx})">✕</button></td>
+          </tr>`;
+      });
+      if (!tbody.innerHTML) tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Sin gastos para este filtro.</td></tr>`;
+      const fEl = document.getElementById('rs-filtered-real');
+      if (fEl) fEl.innerText = fmt(filteredSum);
+    }
+
+    function calculateRealSummary(disp = 0) {
+      const totReal = state.realExpenses.reduce((a, b) => a + (parseFloat(b.val) || 0), 0);
+      const sobrante = disp - totReal;
+      document.getElementById('rs-disponible-inicial').innerText = fmt(disp);
+      document.getElementById('rs-total-real').innerText = fmt(totReal);
+      document.getElementById('rs-sobrante-final').innerText = fmt(sobrante);
+    }
+
+    function addSharedDebt() { pushHistory(); state.sharedDebts.push({ id: Date.now(), desc: 'Nuevo concepto', type: 'user_pays', val: 0, done: false }); persist(); renderSharedDebts(); }
+    function removeSharedDebt(id) { pushHistory(); state.sharedDebts = state.sharedDebts.filter(d => d.id !== id); persist(); renderSharedDebts(); }
+    function toggleSharedDebtDone(id) {
+      pushHistory();
+      const d = state.sharedDebts.find(x => x.id === id);
+      if (d) d.done = !d.done;
+      persist();
+      renderSharedDebts();
+    }
+    function updateSharedDebtField(id, f, v) {
+      const d = state.sharedDebts.find(x => x.id === id);
+      if (!d) return;
+      d[f] = f === 'val' ? (parseFloat(v) || 0) : v;
+      persist();
+      updateSharedDebtsTotals();
+    }
+    function updateSharedDebtsTotals() {
+      let uPays = 0, dPays = 0;
+      state.sharedDebts.forEach(d => {
+        if (d.done) return;
+        if (d.type === 'user_pays') uPays += (parseFloat(d.val) || 0);
+        else dPays += (parseFloat(d.val) || 0);
+      });
+      const net = uPays - dPays;
+      document.getElementById('sd-total-user-pays').innerText = fmt(uPays);
+      document.getElementById('sd-total-dad-pays').innerText = fmt(dPays);
+      const ne = document.getElementById('sd-net-transfer');
+      ne.innerText = fmt(net);
+      ne.style.color = net >= 0 ? 'var(--cyan)' : 'var(--green)';
+    }
+    function renderSharedDebts() {
+      const tbody = document.getElementById('shared-debts-tbody');
+      tbody.innerHTML = '';
+      state.sharedDebts.forEach(d => {
+        tbody.innerHTML += `
+          <tr style="${d.done ? 'opacity:0.65;' : ''}">
+            <td>
+              <button class="btn ${d.done ? 'btn-green' : ''}" onclick="toggleSharedDebtDone(${d.id})">
+                ${d.done ? '✓ Hecho' : '○ Pendiente'}
+              </button>
+            </td>
+            <td><input type="text" value="${esc(d.desc)}" style="width:100%; ${d.done ? 'text-decoration:line-through;color:var(--green);' : ''}" oninput="updateSharedDebtField(${d.id},'desc',this.value)"></td>
+            <td>
+              <select onchange="updateSharedDebtField(${d.id},'type',this.value)">
+                <option value="user_pays" ${d.type === 'user_pays' ? 'selected' : ''}>Por pagar</option>
+                <option value="dad_pays" ${d.type === 'dad_pays' ? 'selected' : ''}>Por cobrar</option>
+              </select>
+            </td>
+            <td><input type="number" step="0.01" value="${d.val}" style="width:100px; text-align:right" oninput="updateSharedDebtField(${d.id},'val',this.value)"></td>
+            <td><button class="icon-btn del" onclick="removeSharedDebt(${d.id})">✕</button></td>
+          </tr>`;
+      });
+      updateSharedDebtsTotals();
+    }
+
+    function renderLoanPiggyOptions() {
+      const sel = document.getElementById('loan-piggy-select');
+      if (!sel) return;
+      if (!state.piggies.length) {
+        sel.innerHTML = `<option value="">Sin cofrinhos creados</option>`;
+        return;
+      }
+      sel.innerHTML = state.piggies.map(p => `<option value="${p.id}">${esc(p.name)} (${fmt(p.val)})</option>`).join('');
+    }
+
+    function addPersonLoan(e) {
+      e.preventDefault();
+      if (!state.piggies.length) return alert('Crea primero un Cofrinho para elegir de dónde sale el dinero.');
+      const person = document.getElementById('loan-person').value.trim();
+      const amount = parseFloat(document.getElementById('loan-amount').value) || 0;
+      const piggyId = parseInt(document.getElementById('loan-piggy-select').value);
+      const date = document.getElementById('loan-date').value || new Date().toISOString().split('T')[0];
+      if (!person || amount <= 0) return alert('Completa el nombre y un monto válido.');
+
+      const piggy = state.piggies.find(p => p.id === piggyId);
+      if (!piggy) return alert('Selecciona un Cofrinho válido.');
+
+      pushHistory();
+      const curVal = parseFloat(piggy.val) || 0;
+      piggy.val = parseFloat(Math.max(0, curVal - amount).toFixed(2));
+      if (!Array.isArray(piggy.movements)) piggy.movements = [];
+      piggy.movements.unshift({
+        id: Date.now() + 1,
+        type: 'out',
+        desc: `Préstamo a ${person}`,
+        val: amount,
+        date
+      });
+
+      state.personLoans.unshift({
+        id: Date.now(),
+        person,
+        amount,
+        piggyId: piggy.id,
+        piggyName: piggy.name,
+        date,
+        returned: false
+      });
+
+      persist();
+      document.getElementById('loan-person').value = '';
+      document.getElementById('loan-amount').value = '';
+      renderPiggies();
+      renderPersonLoans();
+    }
+
+    function togglePersonLoanReturned(loanId) {
+      const loan = state.personLoans.find(l => l.id === loanId);
+      if (!loan) return;
+      const piggy = state.piggies.find(p => p.id === loan.piggyId) || state.piggies[0];
+
+      pushHistory();
+      loan.returned = !loan.returned;
+
+      if (piggy) {
+        if (!Array.isArray(piggy.movements)) piggy.movements = [];
+        const curVal = parseFloat(piggy.val) || 0;
+        const amt = parseFloat(loan.amount) || 0;
+        if (loan.returned) {
+          piggy.val = parseFloat((curVal + amt).toFixed(2));
+          piggy.movements.unshift({
+            id: Date.now(),
+            type: 'in',
+            desc: `Devolución préstamo: ${loan.person}`,
+            val: amt,
+            date: new Date().toLocaleDateString('pt-BR')
+          });
+        } else {
+          piggy.val = parseFloat(Math.max(0, curVal - amt).toFixed(2));
+          piggy.movements.unshift({
+            id: Date.now(),
+            type: 'out',
+            desc: `Reapertura préstamo: ${loan.person}`,
+            val: amt,
+            date: new Date().toLocaleDateString('pt-BR')
+          });
+        }
+      }
+
+      persist();
+      renderPiggies();
+      renderPersonLoans();
+    }
+
+    function removePersonLoan(loanId) {
+      const loan = state.personLoans.find(l => l.id === loanId);
+      if (!loan) return;
+      if (!confirm('¿Eliminar este registro de préstamo? (Si aún estaba pendiente, el monto volverá al Cofrinho de origen)')) return;
+
+      pushHistory();
+      if (!loan.returned) {
+        const piggy = state.piggies.find(p => p.id === loan.piggyId);
+        if (piggy) {
+          piggy.val = parseFloat(((parseFloat(piggy.val) || 0) + (parseFloat(loan.amount) || 0)).toFixed(2));
+          if (!Array.isArray(piggy.movements)) piggy.movements = [];
+          piggy.movements.unshift({
+            id: Date.now(),
+            type: 'in',
+            desc: `Préstamo cancelado: ${loan.person}`,
+            val: loan.amount,
+            date: new Date().toLocaleDateString('pt-BR')
+          });
+        }
+      }
+      state.personLoans = state.personLoans.filter(l => l.id !== loanId);
+      persist();
+      renderPiggies();
+      renderPersonLoans();
+    }
+
+    function renderPersonLoans() {
+      renderLoanPiggyOptions();
+      const tbody = document.getElementById('loans-tbody');
+      if (!tbody) return;
+
+      let pendingTot = 0, returnedTot = 0;
+      tbody.innerHTML = '';
+
+      state.personLoans.forEach(l => {
+        const amt = parseFloat(l.amount) || 0;
+        if (l.returned) returnedTot += amt; else pendingTot += amt;
+        const piggyObj = state.piggies.find(p => p.id === l.piggyId);
+        const pName = piggyObj ? piggyObj.name : (l.piggyName || 'Cofrinho');
+
+        tbody.innerHTML += `
+          <tr style="${l.returned ? 'opacity:0.65;' : ''}">
+            <td>
+              <button class="btn ${l.returned ? 'btn-green' : 'btn-amber'}" onclick="togglePersonLoanReturned(${l.id})">
+                ${l.returned ? '✓ Pagado' : '○ Pendiente'}
+              </button>
+            </td>
+            <td style="${l.returned ? 'text-decoration:line-through; color:var(--green);' : ''}"><b>${esc(l.person)}</b></td>
+            <td><span class="badge amber">${esc(pName)}</span></td>
+            <td style="color:var(--muted)">${esc(l.date)}</td>
+            <td style="font-weight:700; color:${l.returned ? 'var(--green)' : 'var(--amber)'};">${fmt(amt)}</td>
+            <td><button class="icon-btn del" onclick="removePersonLoan(${l.id})">✕</button></td>
+          </tr>`;
+      });
+
+      if (!tbody.innerHTML) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No hay préstamos registrados.</td></tr>`;
+      }
+      document.getElementById('loans-pending-total').innerText = fmt(pendingTot);
+      document.getElementById('loans-returned-total').innerText = fmt(returnedTot);
+    }
+
+    function addPiggyBox() {
+      pushHistory();
+      state.piggies.push({ id: Date.now(), name: 'Nueva Alcancía', val: 0, goal: 1000, movements: [] });
+      persist();
+      renderPiggies();
+      renderLoanPiggyOptions();
+    }
+
+    function removePiggyBox(id) {
+      pushHistory();
+      state.piggies = state.piggies.filter(p => p.id !== id);
+      persist();
+      renderPiggies();
+      renderLoanPiggyOptions();
+    }
+
+    function updatePiggyFieldLive(id, f, v) {
+      const p = state.piggies.find(x => x.id === id);
+      if (!p) return;
+      p[f] = (f === 'val' || f === 'goal') ? (parseFloat(v) || 0) : v;
+      persist();
+
+      const val = parseFloat(p.val) || 0;
+      const goal = Math.max(1, parseFloat(p.goal) || 1000);
+      const pct = Math.min(100, (val / goal) * 100);
+      const bar = document.getElementById(`piggy-bar-${id}`);
+      const lbl = document.getElementById(`piggy-pct-${id}`);
+      if (bar) bar.style.width = `${pct}%`;
+      if (lbl) lbl.innerText = `${pct.toFixed(0)}% de la meta`;
+
+      const total = state.piggies.reduce((acc, item) => acc + (parseFloat(item.val) || 0), 0);
+      const totEl = document.getElementById('total-piggy-val');
+      if (totEl) totEl.innerText = fmt(total);
+      renderLoanPiggyOptions();
+    }
+
+    function addPiggyMovement(id) {
+      const p = state.piggies.find(x => x.id === id);
+      if (!p) return;
+      const type = document.getElementById(`mov-type-${id}`)?.value || 'in';
+      const desc = (document.getElementById(`mov-desc-${id}`)?.value || '').trim() || (type === 'in' ? 'Entrada' : 'Salida');
+      const amt = parseFloat(document.getElementById(`mov-val-${id}`)?.value) || 0;
+      if (amt <= 0) return alert('Ingresa un monto mayor a 0.');
+
+      pushHistory();
+      if (!Array.isArray(p.movements)) p.movements = [];
+      const currentVal = parseFloat(p.val) || 0;
+      p.val = parseFloat((type === 'in' ? currentVal + amt : Math.max(0, currentVal - amt)).toFixed(2));
+      p.movements.unshift({
+        id: Date.now(),
+        type,
+        desc,
+        val: amt,
+        date: new Date().toLocaleDateString('pt-BR')
+      });
+      persist();
+      renderPiggies();
+      renderLoanPiggyOptions();
+    }
+
+    function removePiggyMovement(piggyId, movId) {
+      const p = state.piggies.find(x => x.id === piggyId);
+      if (!p || !Array.isArray(p.movements)) return;
+      const mov = p.movements.find(m => m.id === movId);
+      if (!mov) return;
+
+      pushHistory();
+      const currentVal = parseFloat(p.val) || 0;
+      const amt = parseFloat(mov.val) || 0;
+      p.val = parseFloat((mov.type === 'in' ? Math.max(0, currentVal - amt) : currentVal + amt).toFixed(2));
+      p.movements = p.movements.filter(m => m.id !== movId);
+      persist();
+      renderPiggies();
+      renderLoanPiggyOptions();
+    }
+
+    function transferSurplusToPiggy() {
+      const totReal = state.realExpenses.reduce((a, b) => a + (parseFloat(b.val) || 0), 0);
+      const sobrante = lastDisponiblePrevisto - totReal;
+      if (sobrante <= 0) return alert('No tienes sobrante final positivo este mes para transferir.');
+      if (!state.piggies.length) return alert('Crea primero una alcancía.');
+      pushHistory();
+      const p0 = state.piggies[0];
+      p0.val = parseFloat(((parseFloat(p0.val) || 0) + sobrante).toFixed(2));
+      if (!Array.isArray(p0.movements)) p0.movements = [];
+      p0.movements.unshift({
+        id: Date.now(),
+        type: 'in',
+        desc: `Transferencia sobrante (${state.months[state.activeMonthIdx] || 'Mes'})`,
+        val: sobrante,
+        date: new Date().toLocaleDateString('pt-BR')
+      });
+      persist();
+      renderPiggies();
+      renderLoanPiggyOptions();
+      alert(`Se sumaron ${fmt(sobrante)} a "${p0.name}".`);
+    }
+
+    function renderPiggies() {
+      const box = document.getElementById('piggy-container');
+      if (!box) return;
+      let total = 0;
+      box.innerHTML = state.piggies.map(p => {
+        const val = parseFloat(p.val) || 0;
+        const goal = Math.max(1, parseFloat(p.goal) || 1000);
+        const pct = Math.min(100, (val / goal) * 100);
+        total += val;
+
+        const movs = Array.isArray(p.movements) ? p.movements : [];
+        const movHtml = movs.length ? movs.map(m => `
+          <div class="mov-item">
+            <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <b style="color:${m.type === 'in' ? 'var(--green)' : 'var(--red)'};">${m.type === 'in' ? '+' : '-'}${fmt(m.val)}</b>
+              · ${esc(m.desc)} <span style="color:var(--muted);">(${esc(m.date)})</span>
+            </span>
+            <button class="icon-btn del" style="height:24px; width:24px; font-size:0.7rem;" title="Revertir movimiento" onclick="removePiggyMovement(${p.id}, ${m.id})">✕</button>
+          </div>
+        `).join('') : `<div style="font-size:0.75rem; color:var(--muted);">Sin movimientos registrados.</div>`;
+
+        return `
+          <div class="piggy-card">
+            <div style="display:flex; justify-content:space-between; gap:6px; align-items:center;">
+              <input type="text" value="${esc(p.name)}" style="font-weight:700; color:var(--amber); width:100%" oninput="updatePiggyFieldLive(${p.id},'name',this.value)">
+              <button class="icon-btn del" onclick="removePiggyBox(${p.id})">✕</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div><label class="f-lbl">Saldo Actual</label><input type="number" step="0.01" value="${val}" style="width:100%; text-align:right" oninput="updatePiggyFieldLive(${p.id},'val',this.value)"></div>
+              <div><label class="f-lbl">Meta</label><input type="number" step="0.01" value="${p.goal || 1000}" style="width:100%; text-align:right" oninput="updatePiggyFieldLive(${p.id},'goal',this.value)"></div>
+            </div>
+            <div>
+              <div class="progress-track"><div class="progress-fill" id="piggy-bar-${p.id}" style="width:${pct}%; background:var(--amber);"></div></div>
+              <div id="piggy-pct-${p.id}" style="font-size:0.73rem; color:var(--muted); margin-top:4px; text-align:right;">${pct.toFixed(0)}% de la meta</div>
+            </div>
+            <div class="mov-form">
+              <select id="mov-type-${p.id}">
+                <option value="in">+ Entrada</option>
+                <option value="out">- Salida</option>
+              </select>
+              <input type="text" id="mov-desc-${p.id}" placeholder="Motivo">
+              <input type="number" step="0.01" id="mov-val-${p.id}" placeholder="0.00" style="text-align:right">
+              <button class="btn btn-amber mov-submit" onclick="addPiggyMovement(${p.id})">+ Registrar Movimiento</button>
+            </div>
+            <div class="mov-list">${movHtml}</div>
+          </div>`;
+      }).join('');
+      document.getElementById('total-piggy-val').innerText = fmt(total);
+    }
+
+    function addFinancialNote(e) {
+      e.preventDefault();
+      const text = document.getElementById('note-text').value.trim();
+      const tag = document.getElementById('note-tag').value;
+      if (!text) return;
+      pushHistory();
+      state.notes.unshift({
+        id: Date.now(),
+        text,
+        tag,
+        date: new Date().toLocaleDateString('pt-BR'),
+        done: false
+      });
+      persist();
+      document.getElementById('note-text').value = '';
+      renderNotes();
+    }
+
+    function toggleNoteDone(id) {
+      pushHistory();
+      const n = state.notes.find(x => x.id === id);
+      if (n) n.done = !n.done;
+      persist();
+      renderNotes();
+    }
+
+    function removeFinancialNote(id) {
+      pushHistory();
+      state.notes = state.notes.filter(x => x.id !== id);
+      persist();
+      renderNotes();
+    }
+
+    function renderNotes() {
+      const box = document.getElementById('notes-container');
+      if (!box) return;
+      if (!state.notes.length) {
+        box.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">No hay notas o recordatorios guardados.</p>`;
+        return;
+      }
+      box.innerHTML = state.notes.map(n => `
+        <div class="note-card ${n.done ? 'done' : ''}">
+          <div style="display:flex; align-items:flex-start; gap:10px; min-width:0;">
+            <button class="icon-btn ${n.done ? 'on-green' : ''}" onclick="toggleNoteDone(${n.id})">✓</button>
+            <div style="min-width:0;">
+              <div class="note-text" style="font-size:0.88rem; font-weight:600; word-break:break-word;">${esc(n.text)}</div>
+              <div style="font-size:0.73rem; color:var(--muted); margin-top:4px; display:flex; gap:8px; align-items:center;">
+                <span class="badge ${n.tag === 'Urgente' ? 'purple' : ''}">${esc(n.tag)}</span>
+                <span>${esc(n.date)}</span>
+              </div>
+            </div>
+          </div>
+          <button class="icon-btn del" onclick="removeFinancialNote(${n.id})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function exportBackupJSON() {
+      const jsonStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `finanzas_plantilla_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function importBackupJSON(e) {
+      const f = e.target && e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const rawText = String(ev.target.result || '').replace(/^\uFEFF/, '').trim();
+          if (!rawText) throw new Error('el archivo está vacío');
+          const imp = JSON.parse(rawText);
+          if (!imp || typeof imp !== 'object' || (!imp.data && !imp.programming && !imp.piggies && !imp.realExpenses)) {
+            alert('El archivo JSON no contiene datos reconocibles de la planilla.');
+            return;
+          }
+          pushHistory();
+          const importedPiggies = Array.isArray(imp.piggies) ? imp.piggies.map(p => ({
+            ...p,
+            movements: Array.isArray(p.movements) ? p.movements : []
+          })) : state.piggies;
+
+          const baseSalary = typeof imp.salary === 'number' ? imp.salary : (parseFloat(imp.salary) || state.salary);
+
+          state = {
+            ...state,
+            ...imp,
+            salary: baseSalary,
+            salaryByMonth: (imp.salaryByMonth && typeof imp.salaryByMonth === 'object') ? imp.salaryByMonth : { [imp.activeMonthIdx || 0]: baseSalary },
+            months: Array.isArray(imp.months) && imp.months.length ? imp.months : state.months,
+            activeMonthIdx: typeof imp.activeMonthIdx === 'number' ? imp.activeMonthIdx : 0,
+            debtsMonthIdx: typeof imp.debtsMonthIdx === 'number' ? imp.debtsMonthIdx : 0,
+            paidByMonth: (imp.paidByMonth && typeof imp.paidByMonth === 'object') ? imp.paidByMonth : state.paidByMonth,
+            oneTimeByMonth: (imp.oneTimeByMonth && typeof imp.oneTimeByMonth === 'object') ? imp.oneTimeByMonth : state.oneTimeByMonth,
+            data: {
+              needs: Array.isArray(imp.data?.needs) ? imp.data.needs : state.data.needs,
+              wants: Array.isArray(imp.data?.wants) ? imp.data.wants : state.data.wants
+            },
+            programming: Array.isArray(imp.programming) ? imp.programming : state.programming,
+            realExpenses: Array.isArray(imp.realExpenses) ? imp.realExpenses : state.realExpenses,
+            sharedDebts: Array.isArray(imp.sharedDebts) ? imp.sharedDebts : state.sharedDebts,
+            personLoans: Array.isArray(imp.personLoans) ? imp.personLoans : state.personLoans,
+            piggies: importedPiggies,
+            notes: Array.isArray(imp.notes) ? imp.notes : state.notes,
+            closedHistory: Array.isArray(imp.closedHistory) ? imp.closedHistory : state.closedHistory
+          };
+          persist();
+          renderAll();
+          alert('Respaldo cargado correctamente.');
+        } catch (err) {
+          console.error('Error al importar JSON:', err);
+          alert('JSON inválido: ' + (err && err.message ? err.message : 'revisa el formato del archivo'));
+        }
+      };
+      r.onerror = () => alert('No se pudo leer el archivo desde el navegador.');
+      r.readAsText(f, 'UTF-8');
+      e.target.value = '';
+    }
+
+    function renderAll() {
+      renderMonthSelectors();
+      renderBudgetLists();
+      renderProgramming();
+      renderRealExpenses();
+      renderSharedDebts();
+      renderPersonLoans();
+      renderPiggies();
+      renderNotes();
+      renderClosedHistory();
+      calculate();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
